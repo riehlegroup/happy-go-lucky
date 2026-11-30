@@ -6,7 +6,7 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light dark;
+  color-scheme: light;
   --foreground: 222.2 84% 4.9%;
   --background: 0 0% 100%;
   color: hsl(var(--foreground));
