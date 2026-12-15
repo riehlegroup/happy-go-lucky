@@ -1,4 +1,4 @@
-import { User } from "@/types/models";
+import { User, UserRole } from "@/types/models";
 
 /**
  * Centralized authentication storage service.
@@ -34,11 +34,18 @@ class AuthStorage {
     localStorage.removeItem(this.TOKEN_KEY);
   }
 
+  private parseUserRole(role: string | null): UserRole | null {
+    if (role === UserRole.ADMIN || role === UserRole.USER) {
+      return role;
+    }
+    return null;
+  }
+
   // User data management
   getUser(): Partial<User> | null {
     const email = localStorage.getItem(this.EMAIL_KEY);
     const userName = localStorage.getItem(this.USER_NAME_KEY);
-    const userRole = localStorage.getItem(this.USER_ROLE_KEY);
+    const parsedRole = this.parseUserRole(localStorage.getItem(this.USER_ROLE_KEY));
     const githubUsername = localStorage.getItem(this.GITHUB_USERNAME_KEY);
 
     if (!email) {
@@ -48,7 +55,7 @@ class AuthStorage {
     return {
       email,
       name: userName || undefined,
-      userRole: userRole || undefined,
+      userRole: parsedRole ?? undefined,
       githubUsername: githubUsername || undefined,
     };
   }
@@ -84,11 +91,11 @@ class AuthStorage {
     localStorage.setItem(this.USER_NAME_KEY, name);
   }
 
-  getUserRole(): string | null {
-    return localStorage.getItem(this.USER_ROLE_KEY);
+  getUserRole(): UserRole | null {
+    return this.parseUserRole(localStorage.getItem(this.USER_ROLE_KEY));
   }
 
-  setUserRole(role: string): void {
+  setUserRole(role: UserRole): void {
     localStorage.setItem(this.USER_ROLE_KEY, role);
   }
 

@@ -8,9 +8,13 @@ export interface User {
   id: number;
   email: string;
   name: string;
-  userRole: string;
+  userRole: UserRole;
   userStatus: string;
   githubUsername?: string;
+}
+export enum UserRole {
+  USER = "USER",
+  ADMIN = "ADMIN",
 }
 
 export interface Course {

@@ -1,15 +1,18 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import * as Form from "@radix-ui/react-form";
 import * as Tabs from "@radix-ui/react-tabs";
 import Input from "@/components/common/Input";
 import EmailWidget from "@/components/common/EmailWidget.tsx";
 import PasswordWidget from "@/components/common/PasswordWidget";
 import authApi from "@/services/api/auth";
-import AuthStorage from "@/services/storage/auth";
+import { useAuth } from "@/context/AuthContext";
+import { LoginResponse } from "@/types/api";
 
 const LoginScreen = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
   const [action, setAction] = useState<"Registration" | "Login">("Login");
   const [validationOn, setValidationOn] = useState(false);
   const [email, setEmail] = useState("");
@@ -37,24 +40,27 @@ const LoginScreen = () => {
     }
 
     try {
-      const authStorage = AuthStorage.getInstance();
 
       if (action === "Registration") {
         const data = await authApi.register(email, password, name);
         setMessage(data.message || "Registration successful! Please check your email to confirm your account.");
       } else {
-        const data = await authApi.login(email, password, rememberMe);
+        const data: LoginResponse = await authApi.login(email, password, rememberMe);
         console.log("Response data:", data);
 
-        authStorage.setToken(data.token);
-        authStorage.setUser({
+        const userData = {
           email: data.email,
           name: data.name,
           githubUsername: data.githubUsername,
-        });
+        };
+
+        login(data.token, userData);
 
         setMessage("Login successful!");
-        navigate("/dashboard");
+        const from =
+          (location.state as { from?: { pathname?: string } } | null)?.from
+            ?.pathname || "/dashboard";
+        navigate(from, { replace: true });
       }
     } catch (error: unknown) {
       if (error instanceof Error) {
