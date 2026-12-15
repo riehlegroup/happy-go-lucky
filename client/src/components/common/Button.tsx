@@ -12,11 +12,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variantClasses = {
       primary:
-        "bg-primary text-primary-foreground hover:bg-primary-dark disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed",
+        "bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed",
       secondary:
-        "bg-secondary text-white hover:bg-secondary-dark disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed",
+        "bg-secondary text-secondary-foreground hover:bg-secondary/80 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed",
       destructive:
-        "bg-red-600 text-white hover:bg-red-700 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed",
+        "bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed",
     };
 
     const finalClassName = `${baseClasses} ${variantClasses[variant]} ${className}`;
