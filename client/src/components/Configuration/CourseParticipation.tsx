@@ -6,7 +6,6 @@ import {
   SelectItem,
   SelectValue,
 } from "@/components/ui/select";
-import TopNavBar from "../common/TopNavBar";
 import {
   Dialog,
   DialogContent,
@@ -216,7 +215,6 @@ const CourseParticipation: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <TopNavBar title="Course Participation" showBackButton={true} showUserInfo={true} />
 
       <div className="mx-auto max-w-6xl space-y-4 p-4">
         {/* Enrolled Courses Section */}

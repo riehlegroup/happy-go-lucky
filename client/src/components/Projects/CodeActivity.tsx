@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import TopNavBar from "../common/TopNavBar";
 import { Octokit } from "@octokit/rest";
 import { Endpoints } from "@octokit/types";
 import SectionCard from "@/components/common/SectionCard";
@@ -290,7 +289,6 @@ const CodeActivity: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <TopNavBar title="Code Activity" showBackButton={true} showUserInfo={true} />
       <div className="mx-auto max-w-6xl space-y-4 p-4">
         {!activeProject ? (
           <div className="rounded-md bg-red-50 p-4 text-center text-sm text-red-700">

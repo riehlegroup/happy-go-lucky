@@ -1,3 +1,4 @@
+import { useActiveProject } from "@/context/ActiveProjectContext";
 import { useCourseFeatureEnabled } from "@/hooks/useCourseFeatureEnabled";
 import { CourseFeature } from "@/types/CourseFeature";
 
@@ -14,7 +15,14 @@ export const FeatureGuard: React.FC<Props> = ({
   children,
   fallback = null,
 }: Props) => {
+  const { isLoadingProjects } = useActiveProject();
   const isFeatureEnabled = useCourseFeatureEnabled(feature);
+
+  // Wait while projects hydrate on initial load / browser reload so deep links do not redirect prematurely.
+  if (isLoadingProjects) {
+    return null;
+  }
+
   // Keep the UI aligned with the enabled features of the selected course.
   return isFeatureEnabled ? <>{children}</> : <>{fallback}</>;
 };

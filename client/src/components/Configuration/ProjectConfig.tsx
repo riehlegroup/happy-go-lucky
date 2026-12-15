@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import TopNavBar from "../common/TopNavBar";
 import {
   Select,
   SelectTrigger,
@@ -278,7 +277,6 @@ const ProjectConfig: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <TopNavBar title="Project Configuration" showBackButton={true} showUserInfo={true} />
 
       <div className="mx-auto max-w-6xl space-y-4 p-4">
         <SectionCard title="SELECT Course to JOIN or CREATE project">

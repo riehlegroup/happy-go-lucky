@@ -1,5 +1,5 @@
 import ApiClient from "./client";
-import { User } from "@/types/models";
+import { User, UserRole } from "@/types/models";
 import { ApiResponse } from "@/types/api";
 
 /**
@@ -24,16 +24,16 @@ const usersApi = {
     }
   },
 
-  getUserRole: async (userEmail: string): Promise<string> => {
+  getUserRole: async (userEmail: string): Promise<UserRole> => {
     try {
       const response = await ApiClient.getInstance().get<{
-        userRole: string;
+        userRole: UserRole;
       }>("/user/role", { userEmail });
 
       return response.userRole;
     } catch (error) {
       console.error("Error fetching user role:", error);
-      return "";
+      return undefined as unknown as UserRole; // Return undefined if there's an error
     }
   },
 

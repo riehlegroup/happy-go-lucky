@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import TopNavBar from "../common/TopNavBar";
 import SectionCard from "../common/SectionCard";
 import SubmissionLinkUploader from "./SubmissionLinkUploader";
 import { useCompetition } from "@/hooks/useCompetition";
@@ -104,7 +103,6 @@ const Competition: React.FC = () => {
 
 	return (
 		<div className="min-h-screen">
-			<TopNavBar title="Competition" showBackButton={true} showUserInfo={true} />
 
 			<div className="mx-auto max-w-6xl space-y-4 p-4">
 				<SectionCard title={competition.name}>

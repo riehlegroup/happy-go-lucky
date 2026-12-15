@@ -1,6 +1,5 @@
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import SectionCard from "../common/SectionCard";
-import TopNavBar from "../common/TopNavBar";
 import { Tabs, TabsList, TabsTrigger } from "../ui/tabs";
 import { useEffect, useState } from "react";
 import { Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious } from "../ui/pagination";
@@ -74,7 +73,6 @@ const Leaderboard: React.FC = () => {
 
 	return (
 		<div className="min-h-screen">
-			<TopNavBar title="Leaderboard" showBackButton={true} showUserInfo={true} />
 
 			<div className="mx-auto max-w-6xl space-y-4 p-4">
 				<SectionCard title={`Leaderboard for ${competitionName}`}>

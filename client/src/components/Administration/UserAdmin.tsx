@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-import TopNavBar from "../common/TopNavBar";
 import SectionCard from '../common/SectionCard';
 import Table from "../common/Table";
 import Button from "@/components/common/Button";
@@ -180,7 +179,6 @@ const UserAdmin = () => {
 
     return (
         <div className="min-h-screen">
-            <TopNavBar title="User Administration" showBackButton={true} showUserInfo={true} />
             <SectionCard title="SELECT user to EDIT their properties">
                 <div className="mx-auto max-w-6xl space-y-4 p-4">
                     <Table

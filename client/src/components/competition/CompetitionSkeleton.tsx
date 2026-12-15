@@ -1,5 +1,4 @@
 import React from "react";
-import TopNavBar from "../common/TopNavBar";
 import SectionCard from "../common/SectionCard";
 import { Skeleton } from "../ui/skeleton";
 
@@ -8,7 +7,6 @@ export const CompetitionSkeleton: React.FC = () => {
 		<div className="min-h-screen select-none" role="status" aria-busy="true">
 			<span className="sr-only">Competition data is loading...</span>
 
-			<TopNavBar title="Competition" showBackButton={true} showUserInfo={true} />
 
 			<div className="pointer-events-none mx-auto max-w-6xl space-y-4 p-4">
 				{/* Card 1: Details and Download-Actions */}

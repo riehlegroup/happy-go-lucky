@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Select,
@@ -7,67 +7,20 @@ import {
   SelectItem,
   SelectValue,
 } from "@/components/ui/select";
-import TopNavBar from "@/components/common/TopNavBar";
 import Button from "@/components/common/Button";
 import SectionCard from "@/components/common/SectionCard";
-import { useUserRole } from "@/hooks/useUserRole";
-import AuthStorage from "@/services/storage/auth";
-import ProjectStorage from "@/services/storage/project";
-import projectsApi from "@/services/api/projects";
+import { useAuth } from "@/context/AuthContext";
 import { useActiveProject } from "@/context/ActiveProjectContext";
-import { ProjectDto } from "@/types/models";
 import { FeatureGuard } from "./common/FeatureGuard";
 import { CourseFeature } from "@/types/CourseFeature";
 
 const Dashboard: React.FC = () => {
   const navigate = useNavigate();
-  const [projects, setProjects] = useState<ProjectDto[]>([]);
-  const userRole = useUserRole();
-  const { activeProject, setActiveProject } = useActiveProject();
-
-  const authStorage = AuthStorage.getInstance();
-  const projectStorage = ProjectStorage.getInstance();
-
-  useEffect(() => {
-    const token = authStorage.getToken();
-    if (!token) {
-      navigate("/login");
-    }
-
-    const fetchProjects = async () => {
-      const userEmail = authStorage.getEmail();
-      if (userEmail) {
-        try {
-          const projects = await projectsApi.getUserProjects(userEmail);
-          setProjects(projects);
-
-          // Restore selected project from localStorage
-          const savedProjectId = projectStorage.getSelectedProjectId();
-          if (savedProjectId) {
-            const savedProject = projects.find((p) => p.id === savedProjectId);
-            if (savedProject) {
-              setActiveProject(savedProject);
-            }
-          }
-        } catch (error) {
-          console.error("Error fetching projects:", error);
-        }
-      }
-    };
-
-    fetchProjects();
-  }, [navigate, authStorage]);
+  const { userRole } = useAuth();
+  const { projects, activeProject, selectProjectById } = useActiveProject();
 
   const handleProjectChange = (projectIdString: string) => {
-    const selectedProject = projects.find(
-      (p) => p.id.toString() === projectIdString,
-    );
-
-    if (selectedProject) {
-      // Store the full project so feature pages can read the course and feature flags.
-      setActiveProject(selectedProject);
-      projectStorage.setSelectedProjectId(selectedProject.id);
-    }
+    selectProjectById(Number(projectIdString));
   };
 
   const goToStandups = () => {
@@ -119,10 +72,8 @@ const Dashboard: React.FC = () => {
 
 
   return (
-    <div className="min-h-screen">
-      <TopNavBar title="Dashboard" showBackButton={false} showUserInfo={true} />
-
-      <div className="mx-auto max-w-6xl space-y-4 p-4">
+    <div>
+      <div className="mx-auto max-w-6xl space-y-4">
         {/* Projects Section */}
         <SectionCard title="My Projects">
           <div className="space-y-4">

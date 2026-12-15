@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import TopNavBar from "../common/TopNavBar";
 import Table from "../common/Table";
 import SectionCard from "@/components/common/SectionCard";
 import CourseWidget from "./Course/CourseWidget";
@@ -157,7 +156,6 @@ const CourseAdmin: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <TopNavBar title="Course Administration" showBackButton={true} showUserInfo={true} />
 
       <div className="mx-auto max-w-6xl space-y-4 p-4">
         {/* Display message if present */}

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import TopNavBar from "../common/TopNavBar";
 import Button from "@/components/common/Button";
 import Textarea from "@/components/common/Textarea";
 import SectionCard from "@/components/common/SectionCard";
@@ -62,7 +61,6 @@ const Standups: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <TopNavBar title="Standup Emails" showBackButton={true} showUserInfo={true} />
 
       <div className="mx-auto max-w-6xl space-y-4 p-4">
         {!activeProject ? (

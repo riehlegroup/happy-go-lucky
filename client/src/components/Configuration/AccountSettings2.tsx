@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import TopNavBar from "../common/TopNavBar";
 import {
   Dialog,
   DialogContent,
@@ -207,7 +206,6 @@ const AccountSettings2: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <TopNavBar title="Account Settings 2" showBackButton={true} showUserInfo={true} />
 
       <div className="mx-auto max-w-6xl space-y-4 p-4">
         <SectionCard title="Account Settings">
