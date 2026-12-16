@@ -23,6 +23,7 @@ import {
 import AuthStorage from "@/services/storage/auth";
 import ApiClient from "@/services/api/client";
 import coursesApi from "@/services/api/courses";
+import { useUserRole } from "@/hooks/useUserRole";
 
 const ProjectConfig: React.FC = () => {
   const navigate = useNavigate();
@@ -34,16 +35,18 @@ const ProjectConfig: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
   const [selectedAvailableProject, setSelectedAvailableProject] = useState<string | null>(null);
   const [message, setMessage] = useState("");
-  const [courses, setCourses] = useState<{ id: number; courseName: string }[]>([]);
-  const [selectedCourse, setSelectedCourse] = useState<{ id: number; courseName: string } | null>(null);
+  const [courses, setCourses] = useState<{ id: number; courseName: string; studentsCanCreateProject: boolean }[]>([]);
+  const [selectedCourse, setSelectedCourse] = useState<{ id: number; courseName: string; studentsCanCreateProject: boolean } | null>(null);
   const [user, setUser] = useState<{
     name: string;
     email: string;
+    role: string | null;
   } | null>(null);
   const [createdProject, setCreatedProject] = useState<string>("");
   const [memberRole, setMemberRole] = useState("");
   const [projectRoles, setProjectRoles] = useState<{ [key: string]: string | null }>({});
   const [error, setError] = useState('');
+  const userRole: string = useUserRole();
 
 
 
@@ -58,10 +61,12 @@ const ProjectConfig: React.FC = () => {
     const fetchUserData = async () => {
       const userName = authStorage.getUserName();
       const userEmail = authStorage.getEmail();
+      const userRole = authStorage.getUserRole();
       if (userName && userEmail) {
         setUser({
           name: userName,
           email: userEmail,
+          role: userRole,
         });
       } else {
         console.warn("User data not found in storage");
@@ -276,7 +281,7 @@ const ProjectConfig: React.FC = () => {
       <TopNavBar title="Project Configuration" showBackButton={true} showUserInfo={true} />
 
       <div className="mx-auto max-w-6xl space-y-4 p-4">
-        <SectionCard title="Select Course">
+        <SectionCard title="SELECT Course to JOIN or CREATE project">
           <div className="space-y-4">
             <Select onValueChange={handleCourseChange}>
               <SelectTrigger className="w-full">
@@ -296,7 +301,7 @@ const ProjectConfig: React.FC = () => {
         {selectedCourse && (
           <>
             {/* Enrolled Projects Section */}
-            <SectionCard title="Enrolled Projects">
+            <SectionCard title="LEAVE project you are enrolled in">
               <div className="space-y-2">
                 {enrolledProjects.length > 0 ? (
                   enrolledProjects.map((project) => (
@@ -382,7 +387,7 @@ const ProjectConfig: React.FC = () => {
             </SectionCard>
 
             {/* Available Projects Section */}
-            <SectionCard title="Available Projects">
+            <SectionCard title="SELECT project to JOIN">
               <div className="space-y-4">
                 <Select onValueChange={setSelectedAvailableProject}>
                   <SelectTrigger className="w-full">
@@ -434,7 +439,9 @@ const ProjectConfig: React.FC = () => {
             </SectionCard>
 
             {/* Create Project Section */}
-            <SectionCard title="Create New Project">
+            {/* TODO: check if the user has permission to create a project in this course (studentsCanCreateProject Flag) */}
+            {(userRole === "ADMIN" || selectedCourse.studentsCanCreateProject)?(
+            <SectionCard title="CREATE project and JOIN automatically">
               <Dialog>
                 <DialogTrigger asChild>
                   <Button>Create Project</Button>
@@ -471,7 +478,11 @@ const ProjectConfig: React.FC = () => {
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
-            </SectionCard>
+            </SectionCard>) : (
+              <SectionCard title="Create New Project">
+                <p className="text-slate-500">You do not have permission to create a project in this course.</p>
+              </SectionCard>
+            )}
           </>
         )}
       </div>

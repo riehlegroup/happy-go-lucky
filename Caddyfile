@@ -14,6 +14,23 @@
     # Enable compression
     encode gzip
 
+    # disable external access to start evaluation endpoint by course (only scheduler should be able to access)
+    handle /api/competition/evaluations/courses/*/start {
+        respond "Forbidden" 403
+    }
+
+    #Competition Service requests: strip /api/competition and proxy to competition-Service
+    handle /api/competition/* {
+        uri strip_prefix /api/competition
+        reverse_proxy competition-service:8081 {
+            # Forward real client IP and protocol
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+            header_up Host {host}
+        }
+    }
+
     # API requests: strip /api prefix and proxy to backend
     handle /api/* {
         uri strip_prefix /api

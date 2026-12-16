@@ -9,6 +9,7 @@ import { useTerm } from "@/hooks/useTerm";
 import { Course, Project } from "./Course/types";
 import CourseMessage from "./Course/components/CourseMessage";
 import TermMessage from "./Term/components/TermMessage";
+import { CourseFeature } from "@/types/CourseFeature";
 
 /**
  * Course Admin panel for managing courses and their projects.
@@ -85,6 +86,7 @@ const CourseAdmin: React.FC = () => {
   const tableCourse = useMemo(() => {
     return courses.map((course) => {
       const term = terms.find((t) => t.id === course.termId);
+      const isCompetitionFeatureEnabled = course.enabledFeatures?.includes(CourseFeature.COMPETITION);
       return [
         course.id,
         term?.termName || course.termId,
@@ -97,6 +99,15 @@ const CourseAdmin: React.FC = () => {
             action="schedule"
             course={course}
           />
+          {/* Only show competition widget if the feature is enabled for the course */}
+          {isCompetitionFeatureEnabled && (
+            <CourseWidget
+              type="competition"
+              label="competition"
+              action="competition"
+              course={course}
+            />
+          )}
           <CourseWidget
             type="course"
             label="delete"
@@ -146,7 +157,7 @@ const CourseAdmin: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <TopNavBar title="Manage Courses" showBackButton={true} showUserInfo={true} />
+      <TopNavBar title="Course Administration" showBackButton={true} showUserInfo={true} />
 
       <div className="mx-auto max-w-6xl space-y-4 p-4">
         {/* Display message if present */}
@@ -198,7 +209,7 @@ const CourseAdmin: React.FC = () => {
         )}
 
         {/* Terms Section */}
-        <SectionCard title={`Terms (${terms.length})`}>
+        <SectionCard title={`CREATE/DELETE terms (${terms.length}) and ADD courses`}>
           <Table
             headings={["id", "termName", "displayName", "action"]}
             loading={isLoading}
@@ -213,7 +224,7 @@ const CourseAdmin: React.FC = () => {
         </SectionCard>
 
         {/* Course Section */}
-        <SectionCard title={`Courses (${courses.length})`}>
+        <SectionCard title={`CREATE/DELETE courses (${courses.length}) and ADD projects`}>
           <Table
             headings={["id", "term", "name", "action"]}
             loading={isLoading}
@@ -228,7 +239,7 @@ const CourseAdmin: React.FC = () => {
         </SectionCard>
 
         {/* Project Section */}
-        <SectionCard title={`Projects (${projects.length})`}>
+        <SectionCard title={`CREATE/DELETE projects (${projects.length})`}>
           {projects && projects.length > 0 ? (
             <Table
               headings={["id", "projectName", "courseId", "actions"]}

@@ -2,6 +2,8 @@
  * Domain model type definitions used across the application
  */
 
+import { CourseFeature } from "./CourseFeature";
+
 export interface User {
   id: number;
   email: string;
@@ -13,10 +15,11 @@ export interface User {
 
 export interface Course {
   id: number;
-  semester: string;
+  termId: number;
   courseName: string;
   projects: Project[];
   studentsCanCreateProject: boolean;
+  enabledFeatures: CourseFeature[];
 }
 
 export interface Project {
@@ -24,6 +27,13 @@ export interface Project {
   projectName: string;
   courseId: number;
   studentsCanJoinProject: boolean;
+}
+
+export interface ProjectDto {
+  id: number;
+  projectName: string;
+  courseId: number;
+  enabledFeatures?: CourseFeature[];
 }
 
 export interface CourseSchedule {

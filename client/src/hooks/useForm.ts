@@ -88,6 +88,23 @@ export const createCourseToTermValidation = () => ({
   ],
 });
 
+export const createCompetitionSubmissionValidation = () => ({
+  submissionLink: [
+    rules.required("Submission Link"),
+    rules.pattern(
+      /^https?:\/\/[^\s/$.?#].[^\s]*$/i,
+      "Please enter a valid URL"
+    ),
+  ],
+  pseudonym: [
+    rules.required("Pseudonym"),
+    rules.pattern(
+      /^[a-zA-Z0-9\s-]+$/,
+      "Pseudonym can only contain letters, numbers, spaces, and hyphens"
+    ),
+  ],
+});
+
 export const useForm = <T extends object>(
   initialValues: T,
   validationSchema: ValidationSchema<T>

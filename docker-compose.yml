@@ -9,10 +9,38 @@ services:
       CLIENT_URL: ${CLIENT_URL}
       DB_PATH: ${DB_PATH}
       JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET}
+      INTERNAL_COMPETITION_SERVICE_URL: ${INTERNAL_COMPETITION_SERVICE_URL:-http://competition-service:8081}
+      EMAIL_SMTP_HOST: ${EMAIL_SMTP_HOST:-smtp.gmail.com}
+      EMAIL_SMTP_PORT: ${EMAIL_SMTP_PORT:-"465"}
+      EMAIL_SMTP_SECURE: ${EMAIL_SMTP_SECURE:-"true"}
       EMAIL_SMTP_USER: ${EMAIL_SMTP_USER}
       EMAIL_SMTP_PASS: ${EMAIL_SMTP_PASS}
     volumes:
       - happy-go-lucky-db:/app/server/data
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  competition-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.competition-service
+    environment:
+      NODE_ENV: production
+      PORT: 8081
+      CLIENT_URL: ${CLIENT_URL}
+      DOMAIN: ${DOMAIN}
+      DB_PATH: ${DB_PATH:-/app/server/data/happyGoLucky.db}
+      STORAGE_PATH: ${STORAGE_PATH:-/app/uploads}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET}
+      PUBLIC_COMPETITION_API_URL: ${PUBLIC_COMPETITION_API_URL}
+    volumes:
+      - happy-go-lucky-db:/app/server/data 
+      - competition-uploads:/app/uploads 
+    depends_on:
+      - server
     restart: unless-stopped
     networks:
       - app-network
@@ -36,6 +64,7 @@ services:
     depends_on:
       - server
       - client
+      - competition-service
     restart: unless-stopped
     networks:
       - app-network
@@ -54,6 +83,7 @@ services:
 
 volumes:
   happy-go-lucky-db:
+  competition-uploads:
   caddy-data:
   caddy-config:
   client-dist:

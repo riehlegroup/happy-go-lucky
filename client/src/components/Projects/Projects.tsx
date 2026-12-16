@@ -4,7 +4,8 @@ import Happiness from "./Happiness";
 import CodeActivity from "./CodeActivity";
 import "./Projects.css";
 
-const Projects: React.FC = () => {
+//TODO: Is this component still needed? It is not used anywhere in the app, and the individual components are already rendered in the dashboard.
+const MyProjects: React.FC = () => {
   return (
     <div>
       <div className="bigContainer">
@@ -22,4 +23,4 @@ const Projects: React.FC = () => {
   );
 };
 
-export default Projects;
+export default MyProjects;
