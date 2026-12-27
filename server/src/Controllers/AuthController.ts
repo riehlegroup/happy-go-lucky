@@ -17,6 +17,18 @@ import { IEmailService } from "../Services/IEmailService";
 
 dotenv.config();
 
+function isDuplicateEmailError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  const sqliteError = error as Error & { code?: string };
+  return (
+    (sqliteError.code === "SQLITE_CONSTRAINT" ||
+      sqliteError.code === "SQLITE_CONSTRAINT_UNIQUE") &&
+    sqliteError.message.includes("UNIQUE constraint failed: users.email")
+  );
+}
+
 /**
  * Controller for handling authentication-related HTTP requests.
  * Manages user registration, login, password reset, and email confirmation.
@@ -78,16 +90,25 @@ export class AuthController implements IAppController {
 
     const hashedPassword = await hashPassword(passwordObj.toString());
 
+    let inTransaction = false;
     try {
       const writer = new DatabaseWriter(this.db);
       const dbsf = new DatabaseSerializableFactory(this.db);
       const oh = new ObjectHandler();
 
+      // Wrap insert + update so a unique-email failure does not leave an empty row behind.
+      await this.db.exec("BEGIN IMMEDIATE");
+      inTransaction = true;
+
       const u = (await dbsf.create("User")) as User;
       u.setName(name);
-      u.setEmail(new Email(email));
+      u.setEmail(validatedEmail);
       u.setPassword(hashedPassword);
       await writer.writeRoot(u);
+
+      await this.db.exec("COMMIT");
+      inTransaction = false;
+
       res.status(201).json({ message: "User registered successfully" });
 
       // Generate confirm email TOKEN
@@ -110,7 +131,21 @@ export class AuthController implements IAppController {
 
       console.log("Confirmation email sent");
     } catch (error) {
+      if (inTransaction) {
+        try {
+          await this.db.exec("ROLLBACK");
+        } catch (rollbackError) {
+          console.error("Error rolling back registration transaction:", rollbackError);
+        }
+      }
       console.error("Error during user registration:", error);
+      if (!res.headersSent) {
+        if (isDuplicateEmailError(error)) {
+          res.status(409).json({ message: "An account with this email already exists" });
+        } else {
+          res.status(500).json({ message: "Registration failed" });
+        }
+      }
     }
   }
 
