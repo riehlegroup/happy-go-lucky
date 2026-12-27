@@ -119,6 +119,39 @@ describe('Authentication API', () => {
       expect(dbUser.password).not.toBe(user.password);
       expect(dbUser.password).toBeTruthy();
     });
+
+    it('should return 409 and not persist empty rows when registering with a duplicate email', async () => {
+      const user = validUser();
+      await request(app)
+        .post('/user')
+        .send(user)
+        .expect(201);
+
+      const existingBefore = await getUserByEmail(db, user.email);
+      const countBefore = (await db.get('SELECT COUNT(*) AS count FROM users')).count;
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const response = await request(app)
+          .post('/user')
+          .send({ name: 'Duplicate User', email: user.email, password: 'OtherPassword1!' })
+          .timeout(2000)
+          .expect(409);
+
+        expect(response.body.message).toMatch(/already exists/i);
+      }
+
+      const countAfter = (await db.get('SELECT COUNT(*) AS count FROM users')).count;
+      const nullEmailRows = await db.all('SELECT * FROM users WHERE email IS NULL');
+      const existingAfter = await getUserByEmail(db, user.email);
+
+      expect(countAfter).toBe(countBefore);
+      expect(nullEmailRows).toHaveLength(0);
+      expect(existingAfter.id).toBe(existingBefore.id);
+      expect(existingAfter.name).toBe(existingBefore.name);
+      expect(existingAfter.email).toBe(existingBefore.email);
+      expect(existingAfter.password).toBe(existingBefore.password);
+      expect(existingAfter.status).toBe(existingBefore.status);
+    });
   });
 
   describe('POST /session (login)', () => {
